@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alex-Pro Punch</title>
+
+  <!-- PWA (préparé pour plus tard, tu peux laisser ça) -->
+  <link rel="manifest" href="manifest.json">
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js").catch(() => {});
+    }
+  </script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background: #f4f4f5;
+      color: #111827;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 8px 20px rgba(15,23,42,0.06);
+    }
+
+    .app-header {
+      padding: 16px 20px;
+      background: #0f766e;
+      border-bottom: 1px solid rgba(15,23,42,0.15);
+      color: #ecfeff;
+    }
+
+    .app-header h1 {
+      margin: 0;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-header h1 span.logo-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      background: rgba(15,23,42,0.16);
+      border: 1px solid rgba(15,23,42,0.35);
+    }
+
+    .app-header p.subtitle {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: #e0f2f1;
+    }
+
+    .app-body {
+      padding: 18px 20px 22px;
+    }
+
+    h2 {
+      font-size: 15px;
+      margin: 16px 0 8px;
+      color: #374151;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .section-card {
+      background: #ffffff;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      padding: 12px 14px 14px;
+      margin-bottom: 14px;
+    }
+
+    .row {
+      margin-bottom: 10px;
+    }
+
+    label {
+      font-size: 13px;
+      display: block;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+
+    select,
+    input,
+    textarea {
+      font-size: 14px;
+      padding: 8px 10px;
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #111827;
+      outline: none;
+    }
+
+    select:focus,
+    input:focus,
+    textarea:focus {
+      border-color: #0f766e;
+      box-shadow: 0 0 0 1px rgba(16,185,129,0.15);
+    }
+
+    input[type="checkbox"] {
+      width: auto;
+      margin-right: 6px;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+      max-height: 160px;
+    }
+
+    button {
+      font-size: 15px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      transition: background 0.1s ease, transform 0.06s ease, box-shadow 0.08s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: #0ea5e9;
+      color: #0b1120;
+      box-shadow: 0 8px 16px rgba(56,189,248,0.35);
+    }
+
+    .btn-primary:active {
+      background: #0284c7;
+    }
+
+    .btn-in {
+      background: #22c55e;
+      color: #064e3b;
+      box-shadow: 0 8px 16px rgba(34,197,94,0.35);
+    }
+
+    .btn-in:active {
+      background: #16a34a;
+    }
+
+    .btn-out {
+      background: #f97316;
+      color: #7c2d12;
+      box-shadow: 0 8px 16px rgba(249,115,22,0.35);
+    }
+
+    .btn-out:active {
+      background: #ea580c;
+    }
+
+    .btn-danger {
+      background: #ffffff;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: #374151;
+      border: 1px solid #d1d5db;
+    }
+
+    .btn-admin {
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #bbf7d0;
+      font-size: 14px;
+      padding: 8px 12px;
+      border-radius: 999px;
+    }
+
+    .actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
+    }
+
+    .actions-row button {
+      width: 50%;
+    }
+
+    #log,
+    #summary {
+      margin-top: 4px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      font-size: 13px;
+      min-height: 40px;
+    }
+
+    .punch-line {
+      padding: 4px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .punch-line:last-child {
+      border-bottom: none;
+    }
+
+    .punch-line strong {
+      color: #111827;
+    }
+
+    #adminPanel {
+      margin-top: 8px;
+      background: #f9fafb;
+      border-radius: 8px;
+      padding: 10px 12px 12px;
+      border: 1px solid #e5e7eb;
+      display: none;
+    }
+
+    #adminPanel h2 {
+      margin-top: 0;
+      margin-bottom: 6px;
+      font-size: 14px;
+      color: #0f766e;
+    }
+
+    .admin-section {
+      margin-bottom: 10px;
+    }
+
+    .admin-section small {
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .team-chip {
+      display: inline-block;
+      padding: 4px 8px;
+      margin: 2px 4px 2px 0;
+      border-radius: 999px;
+      background: #e5e7eb;
+      border: 1px solid #d1d5db;
+      font-size: 12px;
+      cursor: pointer;
+      color: #374151;
+    }
+
+    .team-chip:hover {
+      border-color: #b91c1c;
+      color: #991b1b;
+      background: #fee2e2;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+
+      .app-body {
+        padding: 12px 12px 16px;
+      }
+
+      .actions-row {
+        flex-direction: column;
+      }
+
+      .actions-row button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header class="app-header">
+      <h1>
+        <span class="logo-dot">⏱️</span>
+        Alex-Pro Punch
+      </h1>
+      <p class="subtitle">Punch chantier simple, rapide et prêt pour mobile.</p>
+    </header>
+
+    <div class="app-body">
+      <div class="section-card">
+        <h2>Infos du jour</h2>
+
+        <!-- CHEFS D'ÉQUIPE (peuplé par JS) -->
+        <div class="row">
+          <label for="employee">Chef d'équipe</label>
+          <select id="employee">
+            <option value="">-- Sélectionne un chef d'équipe --</option>
+          </select>
+          <div class="hint">Chaque chef garde en mémoire sa propre équipe.</div>
+        </div>
+
+        <!-- CHANTIERS (peuplé par JS) -->
+        <div class="row">
+          <label for="site">Chantier (numéro/code)</label>
+          <select id="site">
+            <option value="">-- Sélectionne un chantier --</option>
+          </select>
+        </div>
+
+        <!-- LUNCH -30 min -->
+        <div class="row">
+          <label>
+            <input type="checkbox" id="lunchCheckbox" />
+            Déduire 30 min pour le lunch (sur ce punch OUT)
+          </label>
+        </div>
+
+        <!-- EXTÉRIEUR -->
+        <div class="row">
+          <label>
+            <input type="checkbox" id="outsideCheckbox" />
+            Travail à l’extérieur
+          </label>
+        </div>
+
+        <!-- TEMPS DE CONDUITE -->
+        <div class="row">
+          <label for="driveMinutes">Temps de conduite (minutes)</label>
+          <input id="driveMinutes" type="number" min="0" step="1" placeholder="Ex : 15" />
+        </div>
+
+        <!-- CONDUCTEUR (peuplé par JS) -->
+        <div class="row">
+          <label for="driver">Conducteur (pour le temps de conduite)</label>
+          <select id="driver">
+            <option value="">-- Aucun conducteur --</option>
+          </select>
+        </div>
+
+        <!-- ÉQUIPE (membres) -->
+        <div class="row">
+          <label for="teamSelect">Membres de l’équipe</label>
+          <select id="teamSelect">
+            <!-- Options remplies par JS -->
+          </select>
+          <div class="hint">Choisis un nom pour l’ajouter. Tape sur une bulle pour l’enlever.</div>
+        </div>
+
+        <div class="row">
+          <label>Membres sélectionnés</label>
+          <div id="teamSelected"></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h2>Punch</h2>
+        <div class="actions-stack">
+          <div class="actions-row">
+            <button class="btn-in" id="btnIn">▶️ Punch IN</button>
+            <button class="btn-out" id="btnOut">⏹ Punch OUT</button>
+          </div>
+          <button class="btn-secondary" id="btnExport">📋 Copier les données (Excel)</button>
+          <button class="btn-danger" id="btnClear">🗑️ Effacer tous les punchs</button>
+          <button class="btn-admin" id="btnAdmin">⚙️ Mode admin (listes)</button>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h2>Derniers punchs</h2>
+        <div id="log"></div>
+      </div>
+
+      <div class="section-card">
+        <h2>Heures accumulées</h2>
+        <div id="summary"></div>
+      </div>
+
+      <!-- PANEL ADMIN -->
+      <div id="adminPanel">
+        <h2>Mode admin</h2>
+        <p class="hint">Les modifications sont stockées sur cet appareil. Un PIN est requis pour ouvrir ce mode.</p>
+
+        <div class="admin-section">
+          <label for="adminChefs">Liste des chefs d'équipe (1 par ligne)</label>
+          <textarea id="adminChefs" rows="4"></textarea>
+        </div>
+
+        <div class="admin-section">
+          <label for="adminDrivers">Liste des conducteurs (1 par ligne)</label>
+          <textarea id="adminDrivers" rows="4"></textarea>
+        </div>
+
+        <div class="admin-section">
+          <label for="adminEmployees">Liste des employés (équipe) (1 par ligne)</label>
+          <textarea id="adminEmployees" rows="4"></textarea>
+        </div>
+
+        <div class="admin-section">
+          <label for="adminSites">Liste des chantiers (1 par ligne)</label>
+          <textarea id="adminSites" rows="4"></textarea>
+          <small>Tu peux utiliser un format libre, ex : "CH-001 Maison Tremblay".</small>
+        </div>
+
+        <button class="btn-primary" id="btnAdminSave">Enregistrer les listes</button>
+        <button class="btn-secondary" id="btnAdminClose">Fermer le mode admin</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 🔐 Code admin pour EFFACER + MODE ADMIN
+    const ADMIN_PIN = "1234"; // A CHANGER PAR TON CODE
+
+    // 🔧 CLEFS DE STOCKAGE
+    const STORAGE_PUNCHES   = "alexProPunch";
+    const STORAGE_CHEFS     = "alexProChefs";
+    const STORAGE_DRIVERS   = "alexProDrivers";
+    const STORAGE_SITES     = "alexProSites";
+    const STORAGE_EMPLOYEES = "alexProEmployees";
+    const STORAGE_TEAMS_PER_CHEF = "alexProTeamsPerChef";
+
+    // ⚙️ VALEURS PAR DÉFAUT (si rien en mémoire)
+    const DEFAULT_CHEFS = [
+      "FRANCIS",
+      "DOMINIQUE",
+      "JACQUES",
+      "YANNICK",
+      "PIERRE",
+      "NICHOLAS"
+    ];
+
+    const DEFAULT_DRIVERS = [
+      "FRANCIS",
+      "DOMINIQUE",
+      "JACQUES",
+      "YANNICK",
+      "PIERRE",
+      "NICHOLAS"
+    ];
+
+    const DEFAULT_SITES = [
+      "CH-001 Maison Tremblay",
+      "CH-002 Bloc 6 - Projet X",
+      "CH-003 Réno cuisine",
+      "CH-004 Garage client"
+    ];
+
+    const DEFAULT_EMPLOYEES = [
+      "FRANCIS",
+      "DOMINIQUE",
+      "JACQUES",
+      "YANNICK",
+      "PIERRE",
+      "NICHOLAS"
+    ];
+
+    // 🔄 Chargement / sauvegarde config listes
+    function loadList(key, defaultList) {
+      const raw = localStorage.getItem(key);
+      if (!raw) return defaultList.slice();
+      try {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr;
+        return defaultList.slice();
+      } catch (e) {
+        return defaultList.slice();
+      }
+    }
+
+    function saveList(key, list) {
+      localStorage.setItem(key, JSON.stringify(list));
+    }
+
+    function loadTeamsPerChef() {
+      const raw = localStorage.getItem(STORAGE_TEAMS_PER_CHEF);
+      if (!raw) return {};
+      try {
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj === "object") return obj;
+        return {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveTeamsPerChef(map) {
+      localStorage.setItem(STORAGE_TEAMS_PER_CHEF, JSON.stringify(map));
+    }
+
+    // 📌 Données en mémoire
+    let chefsList     = loadList(STORAGE_CHEFS, DEFAULT_CHEFS);
+    let driversList   = loadList(STORAGE_DRIVERS, DEFAULT_DRIVERS);
+    let sitesList     = loadList(STORAGE_SITES, DEFAULT_SITES);
+    let employeesList = loadList(STORAGE_EMPLOYEES, DEFAULT_EMPLOYEES);
+    let currentTeam   = [];
+    let teamsPerChef  = loadTeamsPerChef();
+
+    // 🧾 Punchs
+    function loadPunches() {
+      const stored = localStorage.getItem(STORAGE_PUNCHES);
+      if (!stored) return [];
+      try {
+        const arr = JSON.parse(stored);
+        if (Array.isArray(arr)) {
+          return arr;
+        }
+        console.log("Format de STORAGE_PUNCHES invalide, réinitialisation.");
+        localStorage.removeItem(STORAGE_PUNCHES);
+        return [];
+      } catch (e) {
+        console.log("Erreur de lecture STORAGE_PUNCHES, réinitialisation :", e);
+        localStorage.removeItem(STORAGE_PUNCHES);
+        return [];
+      }
+    }
+
+    function savePunches(list) {
+      localStorage.setItem(STORAGE_PUNCHES, JSON.stringify(list));
+    }
+
+    // 🧷 Peuplement des listes dans les <select>
+    function populateSelect(id, values, emptyLabel) {
+      const sel = document.getElementById(id);
+      sel.innerHTML = "";
+
+      if (emptyLabel) {
+        const optEmpty = document.createElement("option");
+        optEmpty.value = "";
+        optEmpty.textContent = emptyLabel;
+        sel.appendChild(optEmpty);
+      }
+
+      values.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v;
+        opt.textContent = v;
+        sel.appendChild(opt);
+      });
+    }
+
+    function refreshAllSelects() {
+      populateSelect("employee", chefsList, "-- Sélectionne un chef d'équipe --");
+      populateSelect("driver", driversList, "-- Aucun conducteur --");
+      populateSelect("site", sitesList, "-- Sélectionne un chantier --");
+
+      // Liste de l'équipe (sélection via dropdown + ajout)
+      const teamSelect = document.getElementById("teamSelect");
+      if (teamSelect) {
+        teamSelect.innerHTML = "";
+        const optEmpty = document.createElement("option");
+        optEmpty.value = "";
+        optEmpty.textContent = "-- Sélectionne un membre --";
+        teamSelect.appendChild(optEmpty);
+
+        employeesList.forEach(v => {
+          const opt = document.createElement("option");
+          opt.value = v;
+          opt.textContent = v;
+          teamSelect.appendChild(opt);
+        });
+
+        // On garde seulement les membres déjà sélectionnés qui existent encore
+        currentTeam = currentTeam.filter(name => employeesList.includes(name));
+      }
+
+      // S'assurer que les handlers sont bien en place
+      setupTeamSelectHandler();
+      setupEmployeeChangeHandler();
+    }
+
+    // 🔎 Helpers
+    function getSelectedEmployee() {
+      const sel = document.getElementById("employee");
+      return sel.value;
+    }
+
+    function getSelectedSite() {
+      const sel = document.getElementById("site");
+      return sel.value;
+    }
+
+    function getSelectedTeam() {
+      return currentTeam.slice();
+    }
+
+    function saveCurrentTeamForChef() {
+      const chef = getSelectedEmployee();
+      if (!chef) return;
+      teamsPerChef[chef] = currentTeam.slice();
+      saveTeamsPerChef(teamsPerChef);
+    }
+
+    function renderTeamSelected() {
+      const container = document.getElementById("teamSelected");
+      if (!container) return;
+      if (!currentTeam.length) {
+        container.innerHTML = "<em>Aucun membre sélectionné.</em>";
+        container.onclick = null;
+        return;
+      }
+      container.innerHTML = currentTeam
+        .map(name => "<span class='team-chip' data-name='" + name + "'>" + name + " ✕</span>")
+        .join(" ");
+
+      // Clic sur un chip pour retirer le membre de l'équipe
+      container.onclick = (event) => {
+        const target = event.target.closest('.team-chip');
+        if (!target) return;
+        const name = target.getAttribute('data-name');
+        if (!name) return;
+        currentTeam = currentTeam.filter(n => n !== name);
+        renderTeamSelected();
+        saveCurrentTeamForChef();
+      };
+    }
+
+    // 🧮 Affichage punchs et résumé
+    function render() {
+      const punches = loadPunches().slice(-50).reverse();
+      const log = document.getElementById("log");
+      if (punches.length === 0) {
+        log.innerHTML = "<em>Aucun punch enregistré pour le moment.</em>";
+      } else {
+        log.innerHTML = punches
+          .map(p => {
+            let extras = [];
+            if (p.lunch) extras.push("Lunch -30 min");
+            if (p.outside) extras.push("Extérieur");
+            if (p.team && p.team.length) {
+              extras.push("Équipe: " + p.team.join(", "));
+            }
+            if (p.driveMinutes > 0 && p.driver) {
+              extras.push(`Conduite ${p.driveMinutes} min (pour ${p.driver})`);
+            }
+            if (p.lat != null && p.lon != null) {
+              extras.push(`GPS: ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`);
+            }
+            if (p.address) {
+              extras.push(`Adresse: ${p.address}`);
+            }
+            const extraText = extras.length ? " [" + extras.join(" | ") + "]" : "";
+            return (
+              "<div class='punch-line'>" +
+              "[" + p.date + "] " +
+              "<strong>" + p.employee + "</strong> - " +
+              p.site + " - " + p.type +
+              extraText +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+
+      renderSummary();
+      renderTeamSelected();
+    }
+
+    function renderSummary() {
+      const punches = loadPunches();
+      const summaryDiv = document.getElementById("summary");
+      if (punches.length === 0) {
+        summaryDiv.innerHTML = "<em>Aucune heure calculée pour le moment.</em>";
+        return;
+      }
+
+      const sorted = punches.slice().sort((a, b) => a.timestamp - b.timestamp);
+      const lastIn = {};   // clef: employee|site -> timestamp
+      const totals = {};   // clef: employee -> heures
+
+      function addHours(emp, hours) {
+        if (!totals[emp]) totals[emp] = 0;
+        totals[emp] += hours;
+      }
+
+      for (const p of sorted) {
+        const key = p.employee + "|" + p.site;
+        if (p.type === "IN") {
+          lastIn[key] = p.timestamp;
+        } else if (p.type === "OUT") {
+          if (lastIn[key]) {
+            const diffMs = p.timestamp - lastIn[key];
+            let hours = diffMs / (1000 * 60 * 60);
+            if (p.lunch) {
+              hours -= 0.5;
+            }
+            if (hours < 0) hours = 0;
+            addHours(p.employee, hours);
+            delete lastIn[key];
+          }
+          if (p.driveMinutes && p.driveMinutes > 0 && p.driver) {
+            const travelHours = p.driveMinutes / 60;
+
+            // Le conducteur : son temps de trajet est déjà inclus dans son punch
+            // (différence entre IN et OUT), donc on ne lui ajoute rien ici.
+
+            // Règle pour l'équipe :
+            // - ils "perdent" au maximum 1h de trajet,
+            // - ils sont payés pour la partie qui dépasse 1h.
+            // Exemple : 1h30 de trajet -> le conducteur garde 1h30 dans son punch,
+            //           chaque membre d'équipe reçoit 0,5h (1,5 - 1).
+            if (travelHours > 1 && p.team && Array.isArray(p.team) && p.team.length > 0) {
+              const bonus = travelHours - 1; // portion au-dessus de 1h seulement
+
+              p.team.forEach(member => {
+                // On ne crédite pas le conducteur ici, seulement les autres membres
+                if (member && member !== p.driver) {
+                  addHours(member, bonus);
+                }
+              });
+            }
+          }
+        }
+      }
+
+      const lines = Object.keys(totals)
+        .sort()
+        .map(emp => {
+          const h = totals[emp];
+          const hStr = h.toFixed(2).replace(".", ",");
+          return "<div><strong>" + emp + "</strong> : " + hStr + " h</div>";
+        });
+
+      summaryDiv.innerHTML = lines.join("") || "<em>Aucune heure calculée.</em>";
+    }
+
+    // 🌍 Conversion GPS -> adresse lisible (si internet dispo)
+    async function fetchAddressFromCoords(lat, lon) {
+      try {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`;
+        const response = await fetch(url, { headers: { "Accept": "application/json" } });
+        if (!response.ok) throw new Error("Réponse invalide");
+        const data = await response.json();
+        return data.display_name || "";
+      } catch (e) {
+        console.log("Erreur fetch adresse:", e);
+        return "";
+      }
+    }
+
+    // ➕ Ajout d'un punch
+    function addPunch(type) {
+      const employee = getSelectedEmployee();
+      const site = getSelectedSite();
+      const team = getSelectedTeam();
+
+      if (!employee || !site) {
+        alert("Sélectionne un chef d'équipe et un chantier.");
+        return;
+      }
+
+      const now = new Date();
+
+      const punch = {
+        employee,
+        site,
+        type,
+        team,
+        timestamp: now.getTime(),
+        date: now.toLocaleString(),
+        lunch: false,
+        outside: false,
+        driveMinutes: 0,
+        driver: "",
+        lat: null,
+        lon: null,
+        address: ""
+      };
+
+      const outsideCheckbox = document.getElementById("outsideCheckbox");
+
+      if (type === "OUT") {
+        const lunchCheckbox = document.getElementById("lunchCheckbox");
+        punch.lunch = !!lunchCheckbox.checked;
+        punch.outside = !!outsideCheckbox.checked;
+
+        const driveInput = document.getElementById("driveMinutes");
+        const driverSel = document.getElementById("driver");
+        const driveVal = parseInt(driveInput.value, 10);
+        if (!isNaN(driveVal) && driveVal > 0 && driverSel.value) {
+          punch.driveMinutes = driveVal;
+          punch.driver = driverSel.value;
+        }
+
+        // reset ponctuel (on garde l'équipe sélectionnée pour la journée)
+        lunchCheckbox.checked = false;
+        outsideCheckbox.checked = false;
+        driveInput.value = "";
+        driverSel.value = "";
+      } else {
+        // Punch IN : on enregistre juste si la case extérieur était cochée
+        punch.outside = !!outsideCheckbox.checked;
+      }
+
+      const punches = loadPunches();
+      punches.push(punch);
+      savePunches(punches);
+      render();
+
+      // GPS + adresse
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          async pos => {
+            const updated = loadPunches();
+            const last = updated[updated.length - 1];
+            if (last) {
+              last.lat = pos.coords.latitude;
+              last.lon = pos.coords.longitude;
+
+              try {
+                const addr = await fetchAddressFromCoords(last.lat, last.lon);
+                if (addr) {
+                  last.address = addr;
+                }
+              } catch (e) {
+                console.log("Erreur adresse :", e);
+              }
+
+              savePunches(updated);
+              render();
+            }
+          },
+          err => {
+            console.log("Erreur GPS :", err);
+          }
+        );
+      }
+    }
+
+    // 🧹 Effacer tous les punchs (protégé par PIN)
+    function clearPunches() {
+      const pin = prompt("Code admin requis pour effacer tous les punchs :");
+      if (pin !== ADMIN_PIN) {
+        alert("Code incorrect. Suppression annulée.");
+        return;
+      }
+      if (!confirm("Tu es sûr de vouloir effacer tous les punchs de cet appareil ?")) {
+        return;
+      }
+      localStorage.removeItem(STORAGE_PUNCHES);
+      render();
+    }
+
+    // 📤 Export vers Excel
+    function exportPunches() {
+      const punches = loadPunches();
+      if (punches.length === 0) {
+        alert("Aucun punch à exporter.");
+        return;
+      }
+
+      const header = "Date;Chef;Chantier;Type;Timestamp;Lunch;Outside;Team;DriveMinutes;Driver;Lat;Lon;Adresse";
+      const lines = punches.map(
+        p =>
+          [
+            p.date,
+            p.employee,
+            p.site,
+            p.type,
+            p.timestamp,
+            p.lunch ? "1" : "0",
+            p.outside ? "1" : "0",
+            (p.team && p.team.length ? p.team.join(",") : ""),
+            p.driveMinutes || 0,
+            p.driver || "",
+            p.lat != null ? p.lat : "",
+            p.lon != null ? p.lon : "",
+            p.address || ""
+          ].join(";")
+      );
+      const text = [header, ...lines].join("\n");
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => {
+            alert("Données copiées ! Tu peux les coller dans Excel / Numbers.");
+          })
+          .catch(() => {
+            alert("Impossible d'utiliser le presse-papier automatiquement. Regarde la console pour les données.");
+            console.log(text);
+          });
+      } else {
+        alert("Ton navigateur ne permet pas la copie auto. Regarde la console pour le texte.");
+        console.log(text);
+      }
+    }
+
+    // 🛠 Mode admin : ouverture
+    function openAdmin() {
+      const pin = prompt("Code admin pour le mode admin :");
+      if (pin !== ADMIN_PIN) {
+        alert("Code incorrect.");
+        return;
+      }
+      // Remplir les textarea avec les listes actuelles
+      document.getElementById("adminChefs").value      = chefsList.join("\n");
+      document.getElementById("adminDrivers").value    = driversList.join("\n");
+      document.getElementById("adminEmployees").value  = employeesList.join("\n");
+      document.getElementById("adminSites").value      = sitesList.join("\n");
+
+      document.getElementById("adminPanel").style.display = "block";
+    }
+
+    // 🛠 Mode admin : sauvegarde des listes
+    function saveAdminLists() {
+      function parseLines(id) {
+        return document
+          .getElementById(id)
+          .value
+          .split("\n")
+          .map(l => l.trim())
+          .filter(l => l.length > 0);
+      }
+
+      const newChefs      = parseLines("adminChefs");
+      const newDrivers    = parseLines("adminDrivers");
+      const newEmployees  = parseLines("adminEmployees");
+      const newSites      = parseLines("adminSites");
+
+      if (newChefs.length === 0) {
+        alert("La liste des chefs ne peut pas être vide.");
+        return;
+      }
+      if (newSites.length === 0) {
+        alert("La liste des chantiers ne peut pas être vide.");
+        return;
+      }
+      if (newEmployees.length === 0) {
+        alert("La liste des employés ne peut pas être vide.");
+        return;
+      }
+
+      chefsList     = newChefs;
+      driversList   = newDrivers.length > 0 ? newDrivers : newChefs.slice();
+      employeesList = newEmployees;
+      sitesList     = newSites;
+
+      saveList(STORAGE_CHEFS, chefsList);
+      saveList(STORAGE_DRIVERS, driversList);
+      saveList(STORAGE_EMPLOYEES, employeesList);
+      saveList(STORAGE_SITES, sitesList);
+
+      refreshAllSelects();
+      renderTeamSelected();
+      alert("Listes mises à jour.");
+    }
+
+    function closeAdmin() {
+      document.getElementById("adminPanel").style.display = "none";
+    }
+
+    function setupTeamSelectHandler() {
+      const teamSelect = document.getElementById("teamSelect");
+      if (!teamSelect) return;
+      teamSelect.onchange = () => {
+        const value = teamSelect.value;
+        if (!value) return;
+        if (!currentTeam.includes(value)) {
+          currentTeam.push(value);
+          renderTeamSelected();
+          saveCurrentTeamForChef();
+        }
+        // On remet le placeholder pour le prochain choix
+        teamSelect.value = "";
+      };
+    }
+
+    function setupEmployeeChangeHandler() {
+      const employeeSelect = document.getElementById("employee");
+      if (!employeeSelect) return;
+
+      employeeSelect.onchange = () => {
+        const chef = employeeSelect.value;
+        if (chef && teamsPerChef[chef] && Array.isArray(teamsPerChef[chef])) {
+          currentTeam = teamsPerChef[chef].slice().filter(name => employeesList.includes(name));
+        } else {
+          currentTeam = [];
+        }
+        renderTeamSelected();
+      };
+    }
+
+    // 🔗 Wiring des boutons
+    document.getElementById("btnIn").onclick         = () => addPunch("IN");
+    document.getElementById("btnOut").onclick        = () => addPunch("OUT");
+    document.getElementById("btnClear").onclick      = clearPunches;
+    document.getElementById("btnExport").onclick     = exportPunches;
+    document.getElementById("btnAdmin").onclick      = openAdmin;
+    document.getElementById("btnAdminSave").onclick  = saveAdminLists;
+    document.getElementById("btnAdminClose").onclick = closeAdmin;
+
+    // 🚀 Init
+    refreshAllSelects();
+    setupTeamSelectHandler();
+    setupEmployeeChangeHandler();
+    render();
+    renderTeamSelected();
+  </script>
+
+</body>
+</html>
